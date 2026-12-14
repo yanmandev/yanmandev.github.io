@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ян Кузнецов — Senior PHP-разработчик</title>
+<meta name="claude:search" content="Резюме-сайт PHP-разработчика в стиле RPG: карточка персонажа с уровнем и характеристиками, журнал квестов с местами работы, инвентарь технологий и достижения. Внизу мини-игра — бой с боссом «Legacy-монолит», после победы открываются контакты. Тёмный игровой интерфейс с пиксельным героем, есть обычный режим без игровых элементов.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Rubik:wght@400;500;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0e2629;--bg2:#143338;--card:#183d43;--line:#2a5a61;--ink:#eef4ee;--mute:#a9c3bf;--sand:#f2d3a0;--acc:#ff6b4a;--leg:#ffb547;--epic:#c58cff;--rare:#5cc8ff;--com:#9fd8a8;--px:"Press Start 2P",monospace;--hd:"Unbounded","Rubik",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Rubik",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--hd);line-height:1.05;margin:0}
+h2{font-size:clamp(26px,4.4vw,40px);font-weight:800}
+a{color:var(--sand)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,32px)}
+.px{font-family:var(--px);font-size:13px;line-height:1.6;letter-spacing:0}
+section{padding:clamp(48px,8vw,96px) 0}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:10px;border:2px solid var(--sand);background:transparent;color:var(--sand);font:500 16px "Rubik",sans-serif;text-decoration:none;cursor:pointer}
+.btn.main{background:var(--acc);border-color:var(--acc);color:#1a0b06}
+.btn:focus-visible,summary:focus-visible,.item:focus-visible{outline:3px solid var(--leg);outline-offset:3px}
+body.plain .g{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.hud{position:sticky;top:0;z-index:20;background:rgba(14,38,41,.92);backdrop-filter:blur(8px);border-bottom:2px solid var(--line)}
+.hud .wrap{display:flex;align-items:center;gap:16px;min-height:60px;flex-wrap:wrap;padding-block:8px}
+.lvl{background:var(--leg);color:#2a1800;padding:6px 8px;border-radius:6px}
+.who{font-weight:700}
+.xp{flex:1 1 140px;display:flex;align-items:center;gap:10px}
+.bar{flex:1;height:12px;background:#0a1b1d;border:2px solid var(--line);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--leg))}
+.nav{display:flex;gap:4px;overflow-x:auto}
+.nav a{flex:none;padding:10px 10px;color:var(--mute);text-decoration:none;border-radius:8px}
+.nav a:hover{color:var(--ink);background:var(--card)}
+.mode{min-height:40px;padding:6px 12px;font-size:14px}
+@media(max-width:760px){.nav{order:5;width:100%}.xp{order:4;flex-basis:100%}}
+</style>
+<header class="hud">
+ <div class="wrap">
+  <span class="lvl px">LVL 13</span>
+  <span class="who">Ян Кузнецов</span>
+  <div class="xp g"><span class="px" style="color:var(--leg)">XP</span><div class="bar"><i id="xpbar"></i></div><span class="px" id="xpn">0</span></div>
+  <nav class="nav">
+   <a href="#quests">Опыт</a><a href="#inv">Стек</a><a href="#ach">Достижения</a><a href="#ai">AI</a><a href="#hire">Контакты</a>
+  </nav>
+  <button class="btn mode" id="mode" type="button">Обычный режим</button>
+ </div>
+</header>
+
+<style>
+.hero{padding:clamp(28px,5vw,56px) 0 clamp(40px,6vw,72px);background:radial-gradient(1200px 500px at 80% 0%,#1d4a50 0,transparent 60%)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(24px,4vw,56px);align-items:center}
+.cls{color:var(--leg);margin-bottom:14px}
+.hero h1{font-size:clamp(36px,6.4vw,64px);font-weight:800}
+.role{font-size:clamp(19px,2.4vw,24px);margin:14px 0 22px;color:var(--sand);font-weight:500}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:24px}
+.num{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px}
+.num b{display:block;font-family:var(--hd);font-size:clamp(22px,3vw,30px);color:var(--ink)}
+.num span{font-size:14px;color:var(--mute)}
+.old{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:#0f2a2e;border:2px dashed var(--leg);border-radius:12px;padding:12px 14px;margin:-6px 0 22px;font-size:15px}.old b{background:var(--leg);color:#2a1800;padding:6px 8px;border-radius:6px;flex:none}.old span{flex:1 1 260px}
+.lead{max-width:62ch;color:var(--mute);margin:0 0 24px}
+.cta{display:flex;gap:10px;flex-wrap:wrap}
+.sheet{background:var(--bg2);border:3px solid var(--sand);border-radius:18px;padding:18px;box-shadow:8px 8px 0 #071618}
+.portrait{background:repeating-linear-gradient(45deg,#14353a 0 10px,#173c42 10px 20px);border:2px solid var(--line);border-radius:12px;display:grid;place-items:center;padding:16px 16px 48px;position:relative}
+.portrait svg{width:min(62%,220px);height:auto;image-rendering:pixelated;animation:bob 2.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.tag{position:absolute;left:10px;bottom:10px;background:var(--com);color:#0b2410;padding:5px 8px;border-radius:6px}
+.stats{margin-top:16px;display:grid;gap:10px}
+.st{display:grid;grid-template-columns:8.5em minmax(0,1fr) 2.5em;gap:10px;align-items:center;font-size:15px}
+.st .bar{height:14px}
+.st .bar i{transition:width 1.2s ease}
+.st em{font-style:normal;text-align:right;color:var(--leg)}
+@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.portrait svg{width:min(36%,140px)}.tag{position:static;margin-bottom:10px}.portrait{display:flex;flex-direction:column}.nums{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="hero">
+ <div class="wrap">
+  <div>
+   <div class="cls px">Класс: Backend-маг · удалённо · в коде с 2011 года</div>
+   <h1>Ян Кузнецов</h1>
+   <p class="role">Senior PHP-разработчик · Laravel · Yii2 · fullstack</p>
+   <div class="old"><b class="px">OLD SCHOOL</b><span>Пишу код с 2011 года — за 11 лет до ChatGPT. Архитектуру, SQL и отладку освоил руками, а теперь AI ускоряет меня, а не думает за меня.</span></div>
+   <div class="nums">
+    <div class="num"><b>13 лет</b><span>в веб-разработке</span></div>
+    <div class="num"><b>10+ лет</b><span>на PHP</span></div>
+    <div class="num"><b>1.8M+</b><span>игроков на моём backend</span></div>
+    <div class="num"><b>8</b><span>компаний и проектов</span></div>
+   </div>
+   <p class="lead">Проектирую и оптимизирую backend высоконагруженных систем: платежи, очереди, сложная бизнес-логика, интеграции. Запускал продукты с нуля и развивал legacy-монолиты. На фронтенде пишу на Vue.js и React.js, поэтому могу закрыть задачу целиком.</p>
+   <div class="cta">
+    <a class="btn main" href="https://t.me/yanmandev">Написать в Telegram</a>
+    <a class="btn" href="Kuznetsov_Yan_Senior_PHP_CV.pdf" target="_blank" rel="noopener">Резюме в PDF</a>
+    <a class="btn g" href="#quests">Смотреть опыт</a>
+   </div>
+  </div>
+  <aside class="sheet">
+   <div class="portrait">
+    <span class="tag px">Открыт к предложениям</span>
+    <svg id="hero" viewBox="0 0 16 18" aria-label="Пиксельный персонаж: маг с ноутбуком"></svg>
+   </div>
+   <div class="stats" id="stats"></div>
+  </aside>
+ </div>
+</section>
+
+<style>
+.head{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:28px}
+.head p{margin:8px 0 0;color:var(--mute);max-width:60ch}
+.filter{color:var(--leg);display:none;align-items:center;gap:10px}
+.filter.on{display:flex}
+.quests{display:grid;gap:14px;position:relative}
+.q{background:var(--card);border:2px solid var(--line);border-radius:14px;transition:border-color .2s,opacity .2s}
+.q[open]{border-color:var(--sand)}
+.q.dim{opacity:.28}
+.q.hit{border-color:var(--leg)}
+.q summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:9.5em minmax(0,1fr) auto;gap:16px;align-items:center;padding:18px 20px}
+.q summary::-webkit-details-marker{display:none}
+.per{color:var(--mute)}
+.q h3{font-size:clamp(18px,2.2vw,22px);font-weight:600}
+.q .r{color:var(--sand);margin-top:4px;font-size:15px}
+.q .site{color:var(--mute)}
+.q .one{color:var(--mute);font-size:15px;margin-top:6px}
+.st8{display:flex;align-items:center;gap:8px;color:var(--com);white-space:nowrap}
+.q[open] .st8 .tw{transform:rotate(90deg)}
+.tw{display:inline-block;transition:transform .2s}
+.body{padding:0 20px 20px;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px}
+.body ul{margin:0;padding-left:20px}
+.body li{margin:6px 0}
+.plink{display:inline-flex;align-items:center;min-height:44px;margin-bottom:8px;font-weight:500}
+.loot h4{margin:0 0 8px;font:500 14px "Rubik";color:var(--leg)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.chip{font-size:13px;padding:4px 9px;border-radius:999px;background:#0f2a2e;border:1px solid var(--line)}
+.chip.rw{border-color:var(--leg);color:var(--leg)}
+@media(max-width:760px){.q summary{grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}.per{grid-column:1/-1;order:-1}.body{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="quests">
+ <div class="wrap">
+  <div class="head">
+   <div>
+    <h2 data-p="Опыт работы">Журнал квестов</h2>
+    <p>13 лет и 8 пройденных квестов, сверху — последние. Нажмите на квест, чтобы увидеть задачи и награды.</p>
+   </div>
+   <div class="filter" id="filter"><span id="ftext"></span><button class="btn mode" id="fclear" type="button">Сбросить</button></div>
+  </div>
+  <div class="quests" id="qlist"></div>
+ </div>
+</section>
+
+<style>
+#inv{background:var(--bg2)}
+.groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:16px}
+.grp{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:16px}
+.grp h3{font-size:16px;font-weight:600;margin-bottom:12px;color:var(--sand)}
+.slots{display:flex;flex-wrap:wrap;gap:8px}
+.item{min-height:44px;padding:8px 12px;border-radius:8px;background:#0f2a2e;color:var(--ink);font:500 15px "Rubik";cursor:pointer;border:2px solid;display:inline-flex;align-items:center}
+.item.leg{border-color:var(--leg)}.item.epic{border-color:var(--epic)}.item.rare{border-color:var(--rare)}.item.com{border-color:#3c6c66}
+.item.sel{background:var(--leg);color:#2a1800}
+.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--mute);font-size:14px;margin-top:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+</style>
+<section id="inv">
+ <div class="wrap">
+  <div class="head">
+   <div>
+    <h2 data-p="Технологии">Инвентарь</h2>
+    <p>Нажмите на технологию — в журнале квестов подсветятся проекты, где она использовалась.</p>
+    <div class="legend"><span><i style="background:var(--leg)"></i>основной стек</span><span><i style="background:var(--epic)"></i>каждый день</span><span><i style="background:var(--rare)"></i>уверенно</span><span><i style="background:#3c6c66"></i>есть опыт</span></div>
+   </div>
+  </div>
+  <div class="groups" id="groups"></div>
+ </div>
+</section>
+
+<style>
+.achs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.ach{display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:16px;transition:border-color .4s,transform .4s}
+.ach .ic{width:56px;height:56px;border-radius:12px;display:grid;place-items:center;background:#0f2a2e;border:2px solid var(--line);font-family:var(--px);font-size:13px;color:var(--mute);transition:.4s}
+.ach b{display:block;font-size:17px}
+.ach span{font-size:14px;color:var(--mute)}
+.ach.got{border-color:var(--leg)}
+.ach.got .ic{background:var(--leg);color:#2a1800;border-color:var(--leg)}
+body:not(.plain) .ach:not(.got){filter:grayscale(.8);opacity:.6}
+</style>
+<section id="ach">
+ <div class="wrap">
+  <div class="head"><div><h2 data-p="Ключевые результаты">Достижения</h2><p>Реальные результаты из проектов. Открываются, когда вы до них долистаете.</p></div><span class="px g" id="achn" style="color:var(--leg)">0 / 10</span></div>
+  <div class="achs" id="achs"></div>
+ </div>
+</section>
+
+<style>
+#ai{background:var(--bg2)}
+.ai{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px)}
+.flow{display:grid;gap:10px;counter-reset:f}
+.fl{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px 16px}
+.fl i{width:44px;height:44px;border-radius:10px;background:var(--epic);color:#1d0b2e;display:grid;place-items:center;font:13px var(--px);font-style:normal}
+.fl b{display:block}
+.fl span{font-size:15px;color:var(--mute)}
+.pets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:18px}
+.pet{background:#0f2a2e;border:2px solid var(--epic);border-radius:12px;padding:12px}
+.pet b{display:block;color:var(--epic)}
+.pet span{font-size:14px;color:var(--mute)}
+.rule{margin-top:18px;border-left:4px solid var(--leg);padding:6px 0 6px 14px;color:var(--sand)}
+@media(max-width:860px){.ai{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="ai">
+ <div class="wrap">
+  <div class="head"><div><h2 data-p="AI в разработке">Спутники-AI</h2><p>Каждый день работаю с AI-агентами: они берут рутину и ускоряют поиск решений, а архитектура, ревью и ответственность за код остаются за мной.</p></div></div>
+  <div class="ai">
+   <div>
+    <div class="pets">
+     <div class="pet"><b>Claude Code</b><span>Агент в терминале: разбор legacy, рефакторинг по плану, тесты, миграции</span></div>
+     <div class="pet"><b>Cursor</b><span>Ежедневная работа в IDE: правки по всему проекту с контекстом кода</span></div>
+     <div class="pet"><b>GitHub Copilot</b><span>Автодополнение типового кода, DTO, валидаций, обвязки</span></div>
+     <div class="pet"><b>ChatGPT</b><span>Разбор ошибок и логов, сравнение подходов, черновики документации</span></div>
+    </div>
+    <p class="rule">В продакшен не уходит ни одна строка, которую я не прочитал и не понял. Логику, связанную с деньгами, проверяю вдвойне.</p>
+   </div>
+   <div class="flow">
+    <div class="fl"><i>1</i><div><b>Разведка</b><span>Агент изучает незнакомый модуль, строит карту зависимостей и находит места, которые затронет задача</span></div></div>
+    <div class="fl"><i>2</i><div><b>План</b><span>Обсуждаю с AI варианты решения, но архитектурное решение принимаю сам</span></div></div>
+    <div class="fl"><i>3</i><div><b>Реализация</b><span>Типовой код, тесты и миграции генерирует агент, ключевую бизнес-логику пишу сам</span></div></div>
+    <div class="fl"><i>4</i><div><b>Проверка</b><span>Читаю дифф как на code review, прогоняю тесты и статанализ, проверяю поведение локально</span></div></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<style>
+#boss{background:#2a1416;border-block:3px solid #4a2326}
+.arena{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
+.arena p{color:#e7c9c3}
+.mon{background:#1d0d0f;border:3px solid #6b3034;border-radius:18px;padding:20px;text-align:center}
+.mon svg{width:min(70%,260px);height:auto;image-rendering:pixelated}
+.mon.hit svg{animation:shake .25s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.hp{display:flex;align-items:center;gap:10px;margin:12px 0}
+.hp .bar{height:16px;border-color:#6b3034}
+.hp .bar i{width:100%;background:#e8452c;transition:width .3s}
+.skills{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.skills .btn{border-color:#e7c9c3;color:#fff}
+.log{min-height:3.2em;color:var(--leg)}
+.win{display:none;background:var(--card);border:3px solid var(--leg);border-radius:18px;padding:24px}
+.win.on{display:block}
+@media(max-width:860px){.arena{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="boss" class="g">
+ <div class="wrap arena">
+  <div>
+   <div class="px" style="color:#ff8f7a;margin-bottom:12px">Финальный босс</div>
+   <h2>Legacy-монолит</h2>
+   <p>Восемь лет без рефакторинга, запросы по 4 секунды, тестов нет. Используйте навыки, чтобы его победить.</p>
+   <div class="skills" id="skills"></div>
+   <div class="log px" id="blog" aria-live="polite">Монолит смотрит на вас из 2014 года.</div>
+  </div>
+  <div>
+   <div class="mon" id="mon">
+    <svg id="msvg" viewBox="0 0 16 14" aria-label="Пиксельный босс: старый монолит"></svg>
+    <div class="hp"><span class="px">HP</span><div class="bar"><i id="hp"></i></div><span class="px" id="hpn">100</span></div>
+   </div>
+   <div class="win" id="win"><div class="px" style="color:var(--leg)">Победа! +1000 XP</div><h3 style="margin:10px 0;font-size:24px">Новый квест: нанять Яна</h3><p style="margin:0">Монолит побеждён. Следующий может быть ваш — пишите.</p></div>
+  </div>
+ </div>
+</section>
+
+<style>
+#hire .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px;align-items:start}
+.cont{display:grid;gap:12px}
+.cont>div{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:14px 16px}
+.cont .me{display:flex;gap:16px;align-items:center}.ph{width:88px;height:88px;flex:none;border-radius:14px;border:3px solid var(--sand);background:var(--bg2);display:grid;place-items:center;overflow:hidden;box-shadow:4px 4px 0 #071618}.ph img{width:100%;height:100%;object-fit:cover}.ph span{font-family:var(--hd);font-size:26px;color:var(--sand)}
+.cont small{display:block;color:var(--mute);font-size:14px}
+.cont b{font-weight:500;overflow-wrap:anywhere}
+footer{padding:24px 0 40px;color:var(--mute);font-size:14px;border-top:2px solid var(--line)}
+@media(max-width:860px){#hire .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="hire">
+ <div class="wrap">
+  <div>
+   <h2 data-p="Контакты">Пригласить в команду</h2>
+   <p style="color:var(--mute);max-width:56ch">Ищу роль Senior PHP / backend-разработчика, удалённо. Полная занятость или проектная работа, есть самозанятость. Готов к редким командировкам.</p>
+   <div class="cta" style="margin-top:20px"><a class="btn main" href="https://t.me/yanmandev">Написать в Telegram</a><a class="btn" href="Kuznetsov_Yan_Senior_PHP_CV.pdf" target="_blank" rel="noopener">Резюме в PDF</a><button class="btn" id="copy" type="button">Скопировать email</button></div>
+  </div>
+  <div class="cont">
+   <div class="me"><div class="ph" id="photo" aria-label="Фото"><span>ЯК</span></div><div><b style="font-size:18px">Ян Кузнецов</b><small>Senior PHP-разработчик · удалённо</small></div></div>
+   <div><small>Telegram</small><b>@yanmandev</b></div>
+   <div><small>Email — предпочитаемый способ связи</small><b>yankuznecov@ya.ru</b></div>
+   <div><small>Образование</small><b>Высшее, Сибирский государственный технологический университет, факультет автоматизации и информационных технологий</b></div>
+  </div>
+ </div>
+</section>
+<footer><div class="wrap">Ян Кузнецов · Senior PHP-разработчик · в коде с 2011 года<span class="g"> · Попробуйте ↑↑↓↓←→←→BA</span></div></footer>
+
+<style>
+.toast{position:fixed;right:16px;bottom:16px;z-index:50;display:grid;gap:8px;pointer-events:none}
+.toast div{background:var(--bg2);border:2px solid var(--leg);border-radius:10px;padding:10px 14px;box-shadow:4px 4px 0 #071618;animation:tin .3s ease}
+.toast b{display:block;color:var(--leg);font-size:14px}
+@keyframes tin{from{transform:translateY(20px);opacity:0}}
+.fly{position:fixed;z-index:60;pointer-events:none;color:var(--leg);font-family:var(--px);font-size:13px;animation:fly 1s ease-out forwards}
+@keyframes fly{to{transform:translateY(-50px);opacity:0}}
+</style>
+<div class="toast g" id="toast" aria-live="polite"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* pixel art */
+const pal={h:'#3b2417',s:'#f1c7a0',e:'#132022',c:'#2f8f86',d:'#1f6660',a:'#ff6b4a',l:'#c9d3d1',k:'#5c6b6a',g:'#ffe08a',b:'#1a1a1a',w:'#ffffff'};
+function px(svg,map){svg.innerHTML=map.map((r,y)=>[...r].map((c,x)=>pal[c]?`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${pal[c]}"/>`:'').join('')).join('');}
+px($('#hero'),[
+'......aaaa......',
+'.....acccca.....',
+'....acccccca....',
+'...acccccccca...',
+'...acchhhhcca...',
+'...achsssshca...',
+'...acsesseseca..',
+'...acssssssca...',
+'....cssaasscc...',
+'...ccdsssscdcc..',
+'..ccddcccccddcc.',
+'..cddcggggggcddc',
+'..cd.kgggggglk..',
+'..s..kllllllk.s.',
+'.....kkkkkkkk...',
+'....ccd....dcc..',
+'....cc......cc..',
+'...hhh......hhh.']);
+pal.m='#7d7a73';pal.n='#5a5852';pal.r='#e8452c';pal.y='#c9b27a';
+px($('#msvg'),[
+'...nnnnnnnnnn...',
+'..nmmmmmmmmmmn..',
+'.nmmyyyymmyymmn.',
+'.nmmmmmmmmmmmmn.',
+'.nmrrmmmmmmrrmn.',
+'.nmrbmmmmmmbrmn.',
+'.nmmmmmmmmmmmmn.',
+'.nmmnnnnnnnnmmn.',
+'.nmmnwnwnwnwmmn.',
+'.nmmmmmmmmmmmmn.',
+'.nmyymmyyymmyyn.',
+'.nmmmmmmmmmmmmn.',
+'nnnnnnnnnnnnnnnn',
+'nnnnnnnnnnnnnnnn']);
+
+/* stats */
+const stats=[['PHP',96],['Laravel / Yii2',92],['SQL и базы',88],['Очереди, Redis',86],['Frontend',76],['DevOps',66]];
+$('#stats').innerHTML=stats.map(([n,v])=>`<div class="st"><span>${n}</span><div class="bar"><i data-w="${v}"></i></div><em class="px">${v}</em></div>`).join('');
+requestAnimationFrame(()=>setTimeout(()=>document.querySelectorAll('#stats i').forEach(i=>i.style.width=i.dataset.w+'%'),150));
+
+/* quests */
+const Q=[
+{per:'06.2025 – 07.2026',co:'Смарт Горизонт · Carmoney',url:'https://carmoney.ru',role:'Fullstack-разработчик',one:'Финтех: займы под залог авто. Личные кабинеты клиентов, партнёров и дилеров.',
+ do:['Новые API, бизнес-логика и интеграции между сервисами на PHP 8.4','Рефакторинг legacy-кода, развитие монолита и микросервисов','Работа с RabbitMQ, Redis, MySQL; диагностика production-проблем на всех уровнях','Интерфейсы личных кабинетов на Vue.js'],
+ rw:['Быстрее обработка заявок','Чище код'],st:['PHP','Yii2','Hyperf','MySQL','Redis','RabbitMQ','Vue.js','Codeception','Docker','Kubernetes']},
+{per:'01.2024 – 07.2026',co:"Empire's Battle",url:'https://empiresbattle.com',role:'Backend-разработчик',one:'Telegram-игра: 1.8M+ регистраций, 100K+ активных игроков в месяц.',
+ do:['REST API бэкенда игры — около 28 модулей','Игровые механики: PvE, PvP, боссы, данжи, инвентарь, лутбоксы, крафт, маркетплейс, P2P','Майнинг криптотокена через шардированные очереди','Оптимизация лидербордов и реферального дерева: индексы, кэш Redis, очереди','Крипто- и фиат-платежи, Telegram Bot API, TON Connect, Centrifugo','Устранение двойных начислений, дедлоков и гонок; CRM-панель администратора'],
+ rw:['1.8M+ игроков','28 модулей'],st:['PHP','Yii2','MySQL','Redis','RabbitMQ','Vue.js','Codeception','Centrifugo','Docker','Sentry']},
+{per:'04.2022 – 11.2023',co:'CoinRealtor',url:'https://coinrealtor.io',role:'Fullstack-разработчик',one:'Платформа токенизации недвижимости. Backend написал полностью сам.',
+ do:['Архитектура backend и схема БД с нуля','Приём и проверка крипто-платежей в сети BSC, расчёт долей, on-chain-статистика','Оптимизация SQL: индексы, кэш, устранение N+1, фоновые задачи — API заметно ускорился','Переезд с BscScan на NodeReal, Telegram-бот через прокси','Frontend на React.js / TypeScript; тесты, CI/CD, администрирование серверов'],
+ rw:['Соло-запуск','Без простоя при смене API'],st:['PHP','Laravel','PostgreSQL','Redis','JWT','TypeScript','React.js','Web3','Docker','Nginx','GitHub Actions','Codeception']},
+{per:'01.2021 – 12.2022',co:'Relictum Pro',role:'Fullstack-разработчик',one:'Блокчейн-платформа: публичный сайт и кабинет со статистикой и рефералкой.',
+ do:['Backend-сервисы и бизнес-логика, REST API','Интеграция с собственным блокчейном и валютами USDR и GTN','Многоуровневая реферальная система, статистика и графики','Интеграция frontend на React.js / Remix.js, unit-тесты'],
+ rw:['Свой блокчейн'],st:['PHP','Laravel','Yii2','MySQL','Redis','Node.js','React.js','Remix.js']},
+{per:'10.2019 – 05.2020',co:'InvestEngine',role:'Frontend-разработчик',one:'Финтех: лендинг и личный кабинет инвестиционного сервиса.',
+ do:['Интерфейсы на React.js и TypeScript','Библиотека переиспользуемых UI-компонентов','Интеграция с REST API, автотесты на Cypress и Jest'],
+ rw:['UI-кит'],st:['TypeScript','React.js','Node.js','Cypress','Jest']},
+{per:'08.2018 – 10.2019',co:'Фабрика Решений',url:'https://solutionfactory.ru',role:'Frontend-разработчик',one:'Заказная разработка: краудфандинг «Кинокрафт», приложение учёта трат «Копилка».',
+ do:['Сложные личные кабинеты пользователя и кинопродюсера','REST API на PHP / Laravel и Node.js / Sequelize','Мобильное приложение на React-стеке'],
+ rw:['Fullstack'],st:['React.js','Node.js','PHP','Laravel','PostgreSQL']},
+{per:'08.2015 – 10.2018',co:'YarCode',role:'PHP-разработчик',one:'Аутсорс: медицинские CRM, онлайн-запись, салоны красоты, платежи и 1С.',
+ do:['Модули медицинских CRM: пациенты, расписание, электронные карты, отчёты','Обмен данными по стандарту FHIR','Онлайн-бронирование, программы лояльности','Эквайринг: оплата, возвраты, вебхуки, сверка; обмен с 1С'],
+ rw:['FHIR','1С'],st:['PHP','Yii2','MySQL','Redis','RabbitMQ','Docker']},
+{per:'11.2011 – 07.2014',co:'КрасИнфоком',role:'Web-разработчик',one:'Веб-студия: сайты и сервисы от ТЗ до запуска.',
+ do:['Постановка задач и ТЗ, backend и frontend, запуск','PHP-фреймворки Yii и CodeIgniter, CMS 1С-Битрикс, Joomla, OpenCart'],
+ rw:['Первый квест'],st:['PHP','Yii','MySQL','JavaScript','1С-Битрикс']}];
+$('#qlist').innerHTML=Q.map((q,i)=>`<details class="q" data-i="${i}"${i<2?' open data-x="1"':''}><summary><span class="per px">${q.per}</span><div><h3>${esc(q.co)}</h3><div class="r">${q.role}${q.url?` · <span class="site">${q.url.replace("https://","")}</span>`:""}</div><div class="one">${q.one}</div></div><span class="st8"><span class="g px">Пройден</span><span class="tw">▶</span></span></summary><div class="body"><ul>${q.do.map(d=>`<li>${d}</li>`).join('')}</ul><div class="loot">${q.url?`<a class="plink" href="${q.url}" target="_blank" rel="noopener">${q.url.replace("https://","")} ↗</a>`:""}<h4>Награды</h4><div class="chips">${q.rw.map(r=>`<span class="chip rw">${r}</span>`).join('')}</div><h4>Стек</h4><div class="chips">${q.st.map(s=>`<span class="chip">${esc(s)}</span>`).join('')}</div></div></div></details>`).join('');
+
+/* inventory */
+const G=[
+['Языки',[['PHP','leg'],['SQL','epic'],['JavaScript','epic'],['TypeScript','rare'],['Bash','com']]],
+['Фреймворки',[['Yii2','leg'],['Laravel','leg'],['Hyperf','rare'],['Symfony','com'],['Yii','com']]],
+['Данные',[['MySQL','leg'],['Redis','epic'],['PostgreSQL','epic'],['MariaDB','rare']]],
+['Очереди и real-time',[['RabbitMQ','epic'],['Centrifugo','rare']]],
+['Frontend',[['Vue.js','epic'],['React.js','epic'],['Remix.js','com'],['Node.js','rare']]],
+['Инфраструктура и качество',[['Docker','epic'],['Kubernetes','rare'],['GitHub Actions','rare'],['Nginx','rare'],['Codeception','rare'],['Sentry','rare'],['Jest','com'],['Cypress','com']]],
+['AI-инструменты',[['Claude Code','epic'],['Cursor','epic'],['GitHub Copilot','rare'],['ChatGPT','rare']]],
+['Интеграции',[['Web3','rare'],['Telegram Bot API','rare'],['TON Connect','com'],['Платёжные шлюзы','epic'],['1С','com'],['FHIR','com']]]];
+const alias={'Telegram Bot API':['Centrifugo'],'Платёжные шлюзы':[],'1С':[],'FHIR':[],'Bash':[],'SQL':['MySQL','PostgreSQL'],'MariaDB':['MySQL'],'TON Connect':[]};
+const extra={'Claude Code':[0,1],'Cursor':[0,1],'GitHub Copilot':[0,1],'ChatGPT':[0,1],'Telegram Bot API':[1,2],'Платёжные шлюзы':[1,2,6],'1С':[6],'FHIR':[6],'TON Connect':[1],'Bash':[0,1,2],'MariaDB':[3]};
+$('#groups').innerHTML=G.map(([t,it])=>`<div class="grp"><h3>${t}</h3><div class="slots">${it.map(([n,r])=>`<button type="button" class="item ${r}" data-t="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`).join('');
+const qs=[...document.querySelectorAll('.q')];
+function uses(t){if(extra[t])return extra[t];const keys=[t,...(alias[t]||[])];return Q.map((q,i)=>q.st.some(s=>keys.includes(s))?i:-1).filter(i=>i>=0);}
+function clearF(){qs.forEach(q=>q.classList.remove('dim','hit'));document.querySelectorAll('.item.sel').forEach(b=>b.classList.remove('sel'));$('#filter').classList.remove('on');}
+$('#groups').addEventListener('click',e=>{const b=e.target.closest('.item');if(!b)return;const was=b.classList.contains('sel');clearF();if(was)return;b.classList.add('sel');const u=uses(b.dataset.t);qs.forEach((q,i)=>{q.classList.toggle('dim',!u.includes(i));q.classList.toggle('hit',u.includes(i));});$('#ftext').textContent=`${b.dataset.t}: ${u.length} ${u.length===1?'проект':u.length<5?'проекта':'проектов'}`;$('#filter').classList.add('on');gain(5,b);$('#quests').scrollIntoView();});
+$('#fclear').addEventListener('click',clearF);
+
+/* achievements */
+const A=[['1.8M','Большая аудитория','Backend игры на 1.8M+ регистраций и 100K+ MAU'],['SOLO','Соло-запуск','Весь backend CoinRealtor — от схемы БД до продакшена'],['x1','Ровно одно начисление','Устранил двойные начисления по платёжным колбэкам'],['MQ','Мастер очередей','Майнинг токена на шардированных очередях'],['SQL','Ускоритель','Индексы, кэш, N+1 — API заметно быстрее'],['OLD','Укротитель legacy','Рефакторинг монолита и вынос микросервисов'],['API','Интегратор','Платежи, блокчейн, Telegram, 1С, FHIR'],['FS','Двуручник','Backend на PHP и frontend на Vue и React'],['2011','Старая школа','Писал продакшен-код за 11 лет до ChatGPT'],['AI','Повелитель агентов','AI ускоряет рутину, решения и ревью — за мной']];
+$('#achs').innerHTML=A.map(([i,t,d])=>`<div class="ach"><div class="ic">${i}</div><div><b>${t}</b><span>${d}</span></div></div>`).join('');
+
+/* xp + toasts */
+let xp=0;const plain=()=>document.body.classList.contains('plain');
+function setXP(){$('#xpn').textContent=xp;}
+function gain(n,el){xp+=n;setXP();if(plain()||!el)return;const r=el.getBoundingClientRect();const f=document.createElement('div');f.className='fly';f.textContent='+'+n+' XP';f.style.left=Math.min(r.left+20,innerWidth-90)+'px';f.style.top=r.top+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),1000);}
+function toast(t,d){if(plain())return;const el=document.createElement('div');el.innerHTML=`<b>${esc(t)}</b>${esc(d)}`;$('#toast').appendChild(el);setTimeout(()=>el.remove(),3200);}
+const onScroll=()=>{const h=document.documentElement;const p=h.scrollTop/(h.scrollHeight-h.clientHeight||1);$('#xpbar').style.width=Math.round(p*100)+'%';};
+addEventListener('scroll',onScroll,{passive:true});onScroll();
+qs.forEach(q=>q.addEventListener('toggle',()=>{if(q.open&&!q.dataset.x){q.dataset.x=1;gain(25,q.querySelector('summary'));}}));
+let got=0;const achObs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&!e.target.classList.contains('got')){e.target.classList.add('got');got++;$('#achn').textContent=got+' / '+A.length;xp+=10;setXP();toast('Достижение получено',e.target.querySelector('b').textContent);achObs.unobserve(e.target);}}),{threshold:.8});
+document.querySelectorAll('.ach').forEach(a=>achObs.observe(a));
+
+/* boss */
+const S=[['Рефакторинг',18,'Разбил God-класс на сервисы'],['Индексы',14,'Запрос: 4 c → 40 мс'],['Redis-кэш',12,'Нагрузка на БД упала'],['Очереди',16,'Тяжёлое ушло в фон'],['Тесты',10,'Покрытие растёт, страх уходит']];
+let hp=100;
+$('#skills').innerHTML=S.map(([n],i)=>`<button class="btn" type="button" data-s="${i}">${n}</button>`).join('');
+$('#skills').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||hp<=0)return;const [n,d,m]=S[b.dataset.s];const dmg=d+Math.floor(Math.random()*6);hp=Math.max(0,hp-dmg);$('#hp').style.width=hp+'%';$('#hpn').textContent=hp;$('#blog').textContent=`${n}: −${dmg} HP. ${m}.`;const mon=$('#mon');mon.classList.remove('hit');void mon.offsetWidth;mon.classList.add('hit');gain(dmg,b);if(hp===0){$('#blog').textContent='Монолит повержен. Теперь это микросервисы.';$('#win').classList.add('on');mon.style.display='none';xp+=1000;setXP();toast('Босс побеждён','+1000 XP');}});
+
+/* plain mode */
+const hs=[...document.querySelectorAll('h2[data-p]')];hs.forEach(h=>h.dataset.g=h.textContent);
+function setMode(p){document.body.classList.toggle('plain',p);$('#mode').textContent=p?'Игровой режим':'Обычный режим';hs.forEach(h=>h.textContent=p?h.dataset.p:h.dataset.g);try{localStorage.setItem('yk-plain',p?'1':'0')}catch(e){}}
+let saved=false;try{saved=localStorage.getItem('yk-plain')==='1'}catch(e){}
+setMode(saved);
+$('#mode').addEventListener('click',()=>setMode(!plain()));
+
+/* copy email */
+$('#copy').addEventListener('click',async e=>{try{await navigator.clipboard.writeText('yankuznecov@ya.ru');e.target.textContent='Скопировано';}catch(err){e.target.textContent='yankuznecov@ya.ru';}setTimeout(()=>e.target.textContent='Скопировать email',2500);});
+
+/* konami */
+const K=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];let ki=0;
+addEventListener('keydown',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;ki=k===K[ki]?ki+1:(k===K[0]?1:0);if(ki===K.length){ki=0;xp+=300;setXP();document.querySelector('.lvl').textContent='LVL 99';toast('Чит-код активирован','Уровень 99. Но опыт всё равно настоящий — 13 лет.');}});
+}
+</script>
+</body>
+</html>
