@@ -4,6 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ян Кузнецов — Senior PHP-разработчик</title>
+<meta name="description" content="Senior PHP-разработчик, в коде с 2011 года. Laravel, Yii2, Vue и React. Высоконагруженный backend, платежи, очереди, интеграции. Удалённо, полный день или частично.">
+<meta name="author" content="Ян Кузнецов">
+<meta name="theme-color" content="#0e2629">
+<link rel="canonical" href="https://yanmandev.github.io/">
+<link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="images/avatar.png">
+<meta property="og:type" content="profile">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:url" content="https://yanmandev.github.io/">
+<meta property="og:title" content="Ян Кузнецов — Senior PHP-разработчик">
+<meta property="og:description" content="13 лет в веб-разработке: Laravel, Yii2, Vue, React. Backend для финтеха и игры на 1.8M+ игроков. Открыт к предложениям, удалённо.">
+<meta property="og:image" content="https://yanmandev.github.io/images/avatar.png">
+<meta name="twitter:card" content="summary">
 <meta name="claude:search" content="Резюме-сайт PHP-разработчика в стиле RPG: карточка персонажа с уровнем и характеристиками, журнал квестов с местами работы, инвентарь технологий и достижения. Внизу мини-игра — бой с боссом «Legacy-монолит», после победы открываются контакты. Тёмный игровой интерфейс с пиксельным героем, есть обычный режим без игровых элементов.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -95,7 +108,7 @@ body.plain .g{display:none!important}
    <p class="lead">Проектирую и оптимизирую backend высоконагруженных систем: платежи, очереди, сложная бизнес-логика, интеграции. Запускал продукты с нуля и развивал legacy-монолиты. На фронтенде пишу на Vue.js и React.js, поэтому могу закрыть задачу целиком.</p>
    <div class="cta">
     <a class="btn main" href="https://t.me/yanmandev">Написать в Telegram</a>
-    <a class="btn" href="Kuznetsov_Yan_Senior_PHP_CV.pdf" target="_blank" rel="noopener">Резюме в PDF</a>
+    <a class="btn" href="docs/CV.pdf" target="_blank" rel="noopener">Резюме в PDF</a>
     <a class="btn g" href="#quests">Смотреть опыт</a>
    </div>
   </div>
@@ -274,7 +287,11 @@ body:not(.plain) .ach:not(.got){filter:grayscale(.8);opacity:.6}
 .cont{display:grid;gap:12px}
 .cont>div{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:14px 16px}
 .cont .me{display:flex;gap:16px;align-items:center}.ph{width:88px;height:88px;flex:none;border-radius:14px;border:3px solid var(--sand);background:var(--bg2);display:grid;place-items:center;overflow:hidden;box-shadow:4px 4px 0 #071618}.ph img{width:100%;height:100%;object-fit:cover}.ph span{font-family:var(--hd);font-size:26px;color:var(--sand)}
-.cont small{display:block;color:var(--mute);font-size:14px}
+.cont small,.terms small{display:block;color:var(--mute);font-size:14px}
+.terms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}
+.terms>div{background:var(--card);border:2px solid var(--leg);border-radius:12px;padding:12px 14px}
+.terms b{font-weight:500}
+@media(max-width:560px){.terms{grid-template-columns:minmax(0,1fr)}}
 .cont b{font-weight:500;overflow-wrap:anywhere}
 footer{padding:24px 0 40px;color:var(--mute);font-size:14px;border-top:2px solid var(--line)}
 @media(max-width:860px){#hire .wrap{grid-template-columns:minmax(0,1fr)}}
@@ -283,13 +300,19 @@ footer{padding:24px 0 40px;color:var(--mute);font-size:14px;border-top:2px solid
  <div class="wrap">
   <div>
    <h2 data-p="Контакты">Пригласить в команду</h2>
-   <p style="color:var(--mute);max-width:56ch">Ищу роль Senior PHP / backend-разработчика, удалённо. Полная занятость или проектная работа, есть самозанятость. Готов к редким командировкам.</p>
-   <div class="cta" style="margin-top:20px"><a class="btn main" href="https://t.me/yanmandev">Написать в Telegram</a><a class="btn" href="Kuznetsov_Yan_Senior_PHP_CV.pdf" target="_blank" rel="noopener">Резюме в PDF</a><button class="btn" id="copy" type="button">Скопировать email</button></div>
+   <p style="color:var(--mute);max-width:56ch">Ищу роль Senior PHP / backend-разработчика, удалённо. Готов к любой форме сотрудничества и к редким командировкам.</p>
+   <div class="terms">
+    <div><small>Загрузка</small><b>Полный день или частичная</b></div>
+    <div><small>Оплата</small><b>За проект или почасовая</b></div>
+    <div><small>Оформление</small><b>ТК РФ, самозанятость, по запросу открою ИП</b></div>
+   </div>
+   <div class="cta" style="margin-top:20px"><a class="btn main" href="https://t.me/yanmandev">Написать в Telegram</a><a class="btn" href="docs/CV.pdf" target="_blank" rel="noopener">Резюме в PDF</a><button class="btn" id="copy" type="button">Скопировать email</button></div>
   </div>
   <div class="cont">
-   <div class="me"><div class="ph" id="photo" aria-label="Фото"><span>ЯК</span></div><div><b style="font-size:18px">Ян Кузнецов</b><small>Senior PHP-разработчик · удалённо</small></div></div>
+   <div class="me"><div class="ph" id="photo" aria-label="Фото"><img src="images/avatar.png" alt=""></div><div><b style="font-size:18px">Ян Кузнецов</b><small>Senior PHP-разработчик · удалённо</small></div></div>
+   <div><small>Местоположение</small><b>Недалеко от Краснодара · работаю удалённо</b></div>
    <div><small>Telegram</small><b>@yanmandev</b></div>
-   <div><small>Email — предпочитаемый способ связи</small><b>yankuznecov@ya.ru</b></div>
+   <div><small>Email</small><b>yankuznecov@ya.ru</b></div>
    <div><small>Образование</small><b>Высшее, Сибирский государственный технологический университет, факультет автоматизации и информационных технологий</b></div>
   </div>
  </div>
@@ -366,21 +389,21 @@ const Q=[
 {per:'04.2022 – 11.2023',co:'CoinRealtor',url:'https://coinrealtor.io',role:'Fullstack-разработчик',one:'Платформа токенизации недвижимости. Backend написал полностью сам.',
  do:['Архитектура backend и схема БД с нуля','Приём и проверка крипто-платежей в сети BSC, расчёт долей, on-chain-статистика','Оптимизация SQL: индексы, кэш, устранение N+1, фоновые задачи — API заметно ускорился','Переезд с BscScan на NodeReal, Telegram-бот через прокси','Frontend на React.js / TypeScript; тесты, CI/CD, администрирование серверов'],
  rw:['Соло-запуск','Без простоя при смене API'],st:['PHP','Laravel','PostgreSQL','Redis','JWT','TypeScript','React.js','Web3','Docker','Nginx','GitHub Actions','Codeception']},
-{per:'01.2021 – 12.2022',co:'Relictum Pro',role:'Fullstack-разработчик',one:'Блокчейн-платформа: публичный сайт и кабинет со статистикой и рефералкой.',
+{per:'01.2021 – 12.2022',co:'Relictum Pro',url:'https://relictum.pro',role:'Fullstack-разработчик',one:'Блокчейн-платформа: публичный сайт и кабинет со статистикой и рефералкой.',
  do:['Backend-сервисы и бизнес-логика, REST API','Интеграция с собственным блокчейном и валютами USDR и GTN','Многоуровневая реферальная система, статистика и графики','Интеграция frontend на React.js / Remix.js, unit-тесты'],
  rw:['Свой блокчейн'],st:['PHP','Laravel','Yii2','MySQL','Redis','Node.js','React.js','Remix.js']},
-{per:'10.2019 – 05.2020',co:'InvestEngine',role:'Frontend-разработчик',one:'Финтех: лендинг и личный кабинет инвестиционного сервиса.',
+{per:'10.2019 – 05.2020',co:'InvestEngine',url:'https://investengine.com',role:'Frontend-разработчик',one:'Финтех: лендинг и личный кабинет инвестиционного сервиса.',
  do:['Интерфейсы на React.js и TypeScript','Библиотека переиспользуемых UI-компонентов','Интеграция с REST API, автотесты на Cypress и Jest'],
  rw:['UI-кит'],st:['TypeScript','React.js','Node.js','Cypress','Jest']},
 {per:'08.2018 – 10.2019',co:'Фабрика Решений',url:'https://solutionfactory.ru',role:'Frontend-разработчик',one:'Заказная разработка: краудфандинг «Кинокрафт», приложение учёта трат «Копилка».',
  do:['Сложные личные кабинеты пользователя и кинопродюсера','REST API на PHP / Laravel и Node.js / Sequelize','Мобильное приложение на React-стеке'],
  rw:['Fullstack'],st:['React.js','Node.js','PHP','Laravel','PostgreSQL']},
-{per:'08.2015 – 10.2018',co:'YarCode',role:'PHP-разработчик',one:'Аутсорс: медицинские CRM, онлайн-запись, салоны красоты, платежи и 1С.',
+{per:'08.2015 – 10.2018',co:'YarCode',url:'https://github.com/yarcode',role:'PHP-разработчик',one:'Аутсорс: медицинские CRM, онлайн-запись, салоны красоты, платежи и 1С.',
  do:['Модули медицинских CRM: пациенты, расписание, электронные карты, отчёты','Обмен данными по стандарту FHIR','Онлайн-бронирование, программы лояльности','Эквайринг: оплата, возвраты, вебхуки, сверка; обмен с 1С'],
  rw:['FHIR','1С'],st:['PHP','Yii2','MySQL','Redis','RabbitMQ','Docker']},
 {per:'11.2011 – 07.2014',co:'КрасИнфоком',role:'Web-разработчик',one:'Веб-студия: сайты и сервисы от ТЗ до запуска.',
  do:['Постановка задач и ТЗ, backend и frontend, запуск','PHP-фреймворки Yii и CodeIgniter, CMS 1С-Битрикс, Joomla, OpenCart'],
- rw:['Первый квест'],st:['PHP','Yii','MySQL','JavaScript','1С-Битрикс']}];
+ rw:['Первый квест'],st:['PHP','Yii', 'CodeIgniter', 'MySQL','JavaScript','1С-Битрикс']}];
 $('#qlist').innerHTML=Q.map((q,i)=>`<details class="q" data-i="${i}"${i<2?' open data-x="1"':''}><summary><span class="per px">${q.per}</span><div><h3>${esc(q.co)}</h3><div class="r">${q.role}${q.url?` · <span class="site">${q.url.replace("https://","")}</span>`:""}</div><div class="one">${q.one}</div></div><span class="st8"><span class="g px">Пройден</span><span class="tw">▶</span></span></summary><div class="body"><ul>${q.do.map(d=>`<li>${d}</li>`).join('')}</ul><div class="loot">${q.url?`<a class="plink" href="${q.url}" target="_blank" rel="noopener">${q.url.replace("https://","")} ↗</a>`:""}<h4>Награды</h4><div class="chips">${q.rw.map(r=>`<span class="chip rw">${r}</span>`).join('')}</div><h4>Стек</h4><div class="chips">${q.st.map(s=>`<span class="chip">${esc(s)}</span>`).join('')}</div></div></div></details>`).join('');
 
 /* inventory */
